@@ -28,7 +28,7 @@
                                 <div class="header_left">
                                     <div class="logo">
                                         <a href="/">
-                                            <img src="@img/baykal-logo.png" alt="">
+                                            <img src="@img/baykal-logo.png" alt="" height="60">
                                         </a>
                                     </div>
                                 </div>
