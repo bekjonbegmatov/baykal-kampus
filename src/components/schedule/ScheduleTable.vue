@@ -52,7 +52,7 @@ export default {
 
 <style scoped>
 .schedule-table { width: 100%; border-collapse: collapse; background: #fff; }
-.schedule-table thead tr { background: #1fc2d9; }
+.schedule-table thead tr { background: #224262; }
 .schedule-table thead th {
     color: #fff;
     font-size: 12px;
@@ -70,7 +70,7 @@ export default {
 
 .td-date   { white-space: nowrap; font-weight: 600; }
 .td-day    { color: #999; font-size: 12px; }
-.td-group  { font-weight: 700; color: #1fc2d9; }
+.td-group  { font-weight: 700; color: #224262; }
 .td-disc   { font-weight: 500; }
 .td-room   { font-weight: 600; color: #555; }
 .td-teacher{ font-size: 12px; color: #666; }

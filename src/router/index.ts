@@ -11,6 +11,7 @@ import MyBookings from '../pages/MyBookings.vue'
 import SchedulePage from '../pages/schedule/SchedulePage.vue'
 import GroupSchedulePage from '../pages/schedule/GroupSchedulePage.vue'
 import ScheduleSearchPage from '../pages/schedule/ScheduleSearchPage.vue'
+import RatingPage from '../pages/schedule/RatingPage.vue'
 
 const routes = [
     {
@@ -71,6 +72,12 @@ const routes = [
                 name : 'ScheduleSearch',
                 component : ScheduleSearchPage,
                 meta: { title: 'Поиск по расписанию' }
+            },
+            {
+                path : 'schedule/rating',
+                name : 'ScheduleRating',
+                component : RatingPage,
+                meta: { title: 'Рейтинг занятий' }
             },
             {
                 path : 'schedule/:group',

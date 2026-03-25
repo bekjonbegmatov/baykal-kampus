@@ -45,7 +45,7 @@
                             v-for="lesson in getLessons(day.str, slot)"
                             :key="lesson.id"
                             class="lesson-card"
-                            :class="['lc-' + lesson.type, { 'is-past': isPastLesson(lesson) }]"
+                            :class="['lc-' + lesson.type, { 'is-past': isPastLesson(lesson), 'is-rated': marksMap[lesson.id] }]"
                         >
                             <div class="lc-type">{{ lesson.type }}</div>
                             <div class="lc-disc">{{ lesson.discipline }}</div>
@@ -53,6 +53,44 @@
                                 <span class="lc-room"><i class="fa fa-map-marker"></i> {{ lesson.room }}</span>
                                 <span v-if="showGroup" class="lc-group">{{ lesson.group }}</span>
                                 <span class="lc-teacher">{{ lesson.teacher }}</span>
+                            </div>
+
+                            <!-- Rating controls (logged-in users only) -->
+                            <div v-if="isLoggedIn" class="lc-rating">
+                                <!-- Already rated: show score + delete -->
+                                <div v-if="marksMap[lesson.id]" class="lc-rated-row">
+                                    <span class="lc-rated-badge">
+                                        <i class="fa fa-star"></i> {{ marksMap[lesson.id].mark }}
+                                    </span>
+                                    <button
+                                        class="lc-del-btn"
+                                        :disabled="ratingDeleting[lesson.id]"
+                                        @click.stop="doDeleteMark(lesson)"
+                                        title="Убрать оценку"
+                                    >
+                                        <i v-if="ratingDeleting[lesson.id]" class="fa fa-circle-o-notch fa-spin"></i>
+                                        <i v-else class="fa fa-times"></i>
+                                    </button>
+                                </div>
+                                <!-- Can rate: show star picker + button -->
+                                <div v-else-if="canRate(lesson)" class="lc-rate-row">
+                                    <div class="lc-stars">
+                                        <button
+                                            v-for="n in 5" :key="n"
+                                            class="lc-star"
+                                            :class="{ active: (ratingSelected[lesson.id] || 3) >= n }"
+                                            @click.stop="ratingSelected = { ...ratingSelected, [lesson.id]: n }"
+                                        >★</button>
+                                    </div>
+                                    <button
+                                        class="lc-rate-btn"
+                                        :disabled="ratingSubmitting[lesson.id]"
+                                        @click.stop="doSetMark(lesson)"
+                                    >
+                                        <i v-if="ratingSubmitting[lesson.id]" class="fa fa-circle-o-notch fa-spin"></i>
+                                        <span v-else>Оценить</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div v-if="getLessons(day.str, slot).length === 0" class="cal-cell__empty"></div>
@@ -80,8 +118,11 @@
 </template>
 
 <script>
+import { scheduleAPI } from '@api/scheduleAPI';
+
 const TIME_SLOTS = ['8:00', '9:40', '11:20', '13:00', '14:40', '16:20', '18:00'];
 const DAY_NAMES  = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 function getMonday(d) {
     const day = d.getDay();
@@ -111,10 +152,17 @@ export default {
         return {
             TIME_SLOTS,
             weekStart: getMonday(new Date()),
+            // Rating
+            marksMap:        {},  // { [scheduleItemId]: { id, mark } }
+            ratingSelected:  {},  // { [lessonId]: 1-5 }
+            ratingSubmitting:{},  // { [lessonId]: bool }
+            ratingDeleting:  {},  // { [lessonId]: bool }
         }
     },
     computed: {
         now() { return new Date(); },
+        isLoggedIn() { return this.$store.getters.getIsLogin; },
+        token()      { return this.$store.getters.getTocen; },
 
         visibleItems() {
             if (this.showPast) return this.items;
@@ -185,6 +233,21 @@ export default {
             }
         }
     },
+    async mounted() {
+        if (!this.isLoggedIn) return;
+        try {
+            const res = await scheduleAPI.getUserMarks(this.token);
+            const marks = res.data.data || res.data;
+            const map = {};
+            marks.forEach(m => {
+                const sid = m.schedule_item?.id ?? m.schedule_item_id;
+                if (sid != null) map[sid] = { id: m.id, mark: m.mark };
+            });
+            this.marksMap = map;
+        } catch (e) {
+            console.error('Failed to load user marks', e);
+        }
+    },
     methods: {
         getLessons(dateStr, slot) {
             return this.visibleItems.filter(i => i.date === dateStr && i.time === slot);
@@ -209,6 +272,49 @@ export default {
                 .filter(i => i.date > toDateStr(addDays(this.weekStart, 5)))
                 .sort((a,b) => a.date.localeCompare(b.date));
             if (next.length) this.weekStart = getMonday(new Date(next[0].date));
+        },
+
+        // --- Rating ---
+        lessonEndTime(lesson) {
+            const [h, m] = lesson.time.split(':').map(Number);
+            const dt = new Date(lesson.date);
+            dt.setHours(h, m + 45, 0, 0);
+            return dt;
+        },
+        canRate(lesson) {
+            const end = this.lessonEndTime(lesson);
+            const now = this.now;
+            return end <= now && (now - end) < ONE_WEEK_MS; // 3.2.3 + 3.2.4
+        },
+        async doSetMark(lesson) {
+            const mark = this.ratingSelected[lesson.id] || 3;
+            this.ratingSubmitting = { ...this.ratingSubmitting, [lesson.id]: true };
+            try {
+                const res = await scheduleAPI.setMark(lesson.id, mark, this.token);
+                const data = res.data.data || res.data;
+                const markId = data.id ?? data;
+                this.marksMap = { ...this.marksMap, [lesson.id]: { id: markId, mark } };
+            } catch (e) {
+                console.error(e);
+            } finally {
+                this.ratingSubmitting = { ...this.ratingSubmitting, [lesson.id]: false };
+            }
+        },
+        async doDeleteMark(lesson) {
+            const entry = this.marksMap[lesson.id];
+            if (!entry) return;
+            this.ratingDeleting = { ...this.ratingDeleting, [lesson.id]: true };
+            try {
+                await scheduleAPI.deleteMark(entry.id, this.token);
+                const m = { ...this.marksMap };
+                delete m[lesson.id];
+                this.marksMap = m;
+                this.ratingSelected = { ...this.ratingSelected, [lesson.id]: 3 };
+            } catch (e) {
+                console.error(e);
+            } finally {
+                this.ratingDeleting = { ...this.ratingDeleting, [lesson.id]: false };
+            }
         },
     }
 }
@@ -235,20 +341,20 @@ export default {
     transition: border-color 0.15s, color 0.15s;
     flex-shrink: 0;
 }
-.week-nav__btn:hover { border-color: #1fc2d9; color: #1fc2d9; }
+.week-nav__btn:hover { border-color: #224262; color: #224262; }
 .week-nav__center { display: flex; align-items: center; gap: 12px; flex: 1; justify-content: center; }
 .week-nav__range { font-size: 15px; font-weight: 700; color: #222; }
 .week-nav__today {
     background: transparent;
-    border: 1px solid #1fc2d9;
-    color: #1fc2d9;
+    border: 1px solid #224262;
+    color: #224262;
     border-radius: 12px;
     font-size: 12px;
     padding: 3px 12px;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
 }
-.week-nav__today:hover { background: #1fc2d9; color: #fff; }
+.week-nav__today:hover { background: #224262; color: #fff; }
 
 /* Grid wrapper */
 .cal-wrap { overflow-x: auto; }
@@ -266,14 +372,14 @@ export default {
 
 /* Corner cell */
 .cal-corner {
-    background: #1fc2d9;
+    background: #224262;
     grid-row: 1;
     grid-column: 1;
 }
 
 /* Day headers */
 .cal-day-header {
-    background: #1fc2d9;
+    background: #224262;
     color: #fff;
     text-align: center;
     padding: 10px 6px;
@@ -299,7 +405,7 @@ export default {
     justify-content: center;
     font-size: 12px;
     font-weight: 700;
-    color: #1fc2d9;
+    color: #224262;
     padding: 8px 4px;
     text-align: center;
     min-height: 64px;
@@ -358,7 +464,7 @@ export default {
 .lc-room   { font-size: 10px; color: #555; }
 .lc-room i { margin-right: 2px; }
 .lc-teacher { font-size: 10px; color: #777; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lc-group { font-size: 10px; font-weight: 700; color: #1fc2d9; }
+.lc-group { font-size: 10px; font-weight: 700; color: #224262; }
 
 /* Empty week */
 .no-lessons {
@@ -372,4 +478,67 @@ export default {
 
 .mr-1 { margin-right: 4px; }
 .ml-1 { margin-left: 4px; }
+
+/* Rated card highlight (3.2.1) */
+.lesson-card.is-rated {
+    box-shadow: 0 0 0 2px #f39c12 inset;
+}
+
+/* Rating section */
+.lc-rating {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(0,0,0,0.07);
+}
+
+/* Rated state */
+.lc-rated-row {
+    display: flex; align-items: center; justify-content: space-between;
+}
+.lc-rated-badge {
+    font-size: 11px; font-weight: 700;
+    color: #f39c12;
+    display: inline-flex; align-items: center; gap: 3px;
+}
+.lc-del-btn {
+    border: none; background: transparent;
+    color: #ccc; cursor: pointer;
+    font-size: 11px; padding: 2px 4px;
+    border-radius: 3px;
+    transition: color 0.12s, background 0.12s;
+    line-height: 1;
+}
+.lc-del-btn:hover { color: #e74c3c; background: #fdecea; }
+.lc-del-btn:disabled { opacity: 0.5; cursor: wait; }
+
+/* Rate state */
+.lc-rate-row {
+    display: flex; flex-direction: column; gap: 4px;
+}
+.lc-stars {
+    display: flex; gap: 1px;
+}
+.lc-star {
+    border: none; background: transparent;
+    font-size: 13px; color: #ddd;
+    cursor: pointer; padding: 0 1px;
+    line-height: 1;
+    transition: color 0.1s;
+}
+.lc-star.active { color: #f39c12; }
+.lc-star:hover  { color: #f39c12; }
+.lc-rate-btn {
+    background: #224262;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: background 0.12s;
+    text-align: center;
+}
+.lc-rate-btn:hover    { background: #17a8be; }
+.lc-rate-btn:disabled { opacity: 0.6; cursor: wait; }
 </style>

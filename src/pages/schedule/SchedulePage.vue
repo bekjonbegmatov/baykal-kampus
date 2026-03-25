@@ -33,8 +33,11 @@
                             <p style="font-size:13px;color:#777;margin-bottom:16px;">
                                 Расширенный поиск: по датам, преподавателю, свободным аудиториям
                             </p>
-                            <router-link to="/schedule/search" class="boxed-btn3 d-block text-center">
+                            <router-link to="/schedule/search" class="boxed-btn3 d-block text-center mb-2">
                                 <i class="fa fa-search mr-1"></i> Расширенный поиск
+                            </router-link>
+                            <router-link to="/schedule/rating" class="boxed-btn5 d-block text-center">
+                                <i class="fa fa-bar-chart mr-1"></i> Рейтинг
                             </router-link>
                         </aside>
 
@@ -89,7 +92,7 @@ export default {
     transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .group-card:hover {
-    border-color: #1fc2d9;
+    border-color: #224262;
     box-shadow: 0 4px 16px rgba(31,194,217,0.15);
     transform: translateY(-2px);
 }
@@ -97,16 +100,17 @@ export default {
     width: 48px; height: 48px;
     border-radius: 50%;
     background: #e6f9fb;
-    color: #1fc2d9;
+    color: #224262;
     display: flex; align-items: center; justify-content: center;
     font-size: 18px;
     flex-shrink: 0;
 }
-.group-card:hover .group-card__icon { background: #1fc2d9; color: #fff; }
+.group-card:hover .group-card__icon { background: #224262; color: #fff; }
 .group-card__body { flex: 1; }
 .group-card__title { font-size: 18px; font-weight: 700; color: #222; margin: 0 0 4px; }
 .group-card__sub { font-size: 13px; color: #888; margin: 0; }
 .group-card__arrow { color: #ccc; font-size: 14px; }
-.group-card:hover .group-card__arrow { color: #1fc2d9; }
+.group-card:hover .group-card__arrow { color: #224262; }
 .mr-1 { margin-right: 4px; }
+.mb-2 { margin-bottom: 8px; }
 </style>

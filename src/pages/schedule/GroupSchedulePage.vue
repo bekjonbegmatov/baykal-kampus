@@ -102,7 +102,7 @@ export default {
 
 <style scoped>
 .back-link { color: #555; font-size: 14px; text-decoration: none; display: inline-block; margin-bottom: 8px; }
-.back-link:hover { color: #1fc2d9; }
+.back-link:hover { color: #224262; }
 .schedule-header__title { font-size: 26px; font-weight: 700; color: #1a1a1a; margin: 4px 0 4px; }
 .schedule-header__sub { font-size: 14px; color: #888; margin: 0; }
 .mb-4 { margin-bottom: 24px; }
