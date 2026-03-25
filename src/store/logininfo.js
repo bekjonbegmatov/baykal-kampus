@@ -7,7 +7,8 @@ export default {
     state() {
         return {
             isLoggedIn: localStorage.getItem('isLoggedIn') === 'true' || false,
-            tocen: localStorage.getItem('tocen') || ''
+            tocen: localStorage.getItem('tocen') || '',
+            email: localStorage.getItem('email') || ''
         }
     },
 
@@ -17,6 +18,9 @@ export default {
         },
         getTocen(state) {
             return state.tocen;
+        },
+        getEmail(state) {
+            return state.email;
         }
     }, 
 
@@ -28,54 +32,57 @@ export default {
             if (payload.isLogin){
                 state.isLoggedIn = true;
                 state.tocen = payload.tocen;
+                state.email = payload.email;
                 localStorage.setItem('isLoggedIn', true);
                 localStorage.setItem('tocen', payload.tocen);
+                localStorage.setItem('email', payload.email);
             } else {
                 state.isLoggedIn = false;
                 state.tocen = '';
+                state.email = '';
                 localStorage.removeItem('isLoggedIn');
                 localStorage.removeItem('tocen');
+                localStorage.removeItem('email');
             }
         } 
     },
 
     actions: {
-        login({ commit }, payload) {
-            return new Promise((resolve, reject) => {
-                axios
-                    .post(
-                        BASE_URL + '/sanctum/token',
-                        {
-                            email: payload.login,
-                            password: payload.password,
-                            device_name: 'web'
-                        },
-                        {
-                            headers: {
-                                Accept: 'application/json',
-                                'Content-Type': 'application/json'
-                            }
-                        
+        async login({ commit }, payload) {
+            try {
+                const response = await axios.post(
+                    BASE_URL + '/sanctum/token',
+                    {
+                        email: payload.login,
+                        password: payload.password,
+                        device_name: 'web'
+                    },
+                    {
+                        headers: {
+                            Accept: 'application/json',
+                            'Content-Type': 'application/json'
                         }
-                    ).then((resonse) => {
-                        console.log(resonse);
-                        commit('SET_LOGGED', {
-                            isLogin: true,
-                            tocen: resonse.data
-                        })
-                    }).catch((error) => {
-                        commit('SET_LOGGED', {
-                            isLogin: false,
-                            tocen: ''
-                        })
-                        reject(error);
-                    })
-            })
+                    }
+                );
+                commit('SET_LOGGED', {
+                    isLogin: true,
+                    tocen: response.data,
+                    email: payload.login
+                });
+                return response;
+            } catch (error) {
+                commit('SET_LOGGED', {
+                    isLogin: false,
+                    tocen: ''
+                });
+                throw error;
+            }
         },
         logout({ commit }) {
             commit('SET_LOGGED', {
                 isLogin: false,
-                tocen: ''
+                tocen: '',
+                email: ''
             })
         }
     }

@@ -4,6 +4,7 @@ import MainLayout from '../pages/Layauts/MainLayout.vue'
 import HomePage from '../pages/main/HomePage.vue'
 import NewsPage from '../pages/news/NewsPage.vue'
 import LoginPage from '../pages/LoginPage.vue'
+import RoomsPage from '../pages/RoomsPage.vue'
 
 export default VueRouter.createRouter({
     history : VueRouter.createWebHashHistory(),
@@ -27,6 +28,11 @@ export default VueRouter.createRouter({
                     path : 'login',
                     name : 'Login',
                     component : LoginPage
+                },
+                {
+                    path : 'rooms',
+                    name : 'Rooms',
+                    component : RoomsPage
                 }
             ]
         }

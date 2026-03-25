@@ -16,6 +16,7 @@ import '@assets/css/gijgo.css';
 import '@assets/css/animate.css';
 import '@assets/css/slicknav.css';
 import '@assets/css/style.css';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 // Vendor JS
 // import '@assets/js/vendor.js';

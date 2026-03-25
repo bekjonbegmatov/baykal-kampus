@@ -10,7 +10,10 @@
                                     <p><span>+880166 253 232</span> <span>info@domain.com</span></p>
                                 </div>
                                 <div class="text_wrap">
-                                    <p><a href="#"> <i class="ti-user"></i>  Login</a> <a href="#">Register</a></p>
+                                    <p>
+                                        <router-link to="/login" v-if="!$store.getters.getIsLogin"><i class="ti-user"></i> Login</router-link>
+                                        <router-link to="/profile" v-else><i class="ti-user"></i> {{ $store.getters.getEmail }}</router-link>
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -72,8 +75,12 @@
 </template>
 
 <script>
+import { RouterLink } from 'vue-router';
+
 export default {
     name: "Nawbar",
-    components: {}
+    components: {},
+    methods: {
+    }
 };
 </script>
