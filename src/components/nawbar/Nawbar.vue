@@ -11,8 +11,11 @@
                                 </div>
                                 <div class="text_wrap">
                                     <p>
-                                        <router-link to="/login" v-if="!$store.getters.getIsLogin"><i class="ti-user"></i> Login</router-link>
-                                        <router-link to="/profile" v-else><i class="ti-user"></i> {{ $store.getters.getEmail }}</router-link>
+                                        <router-link to="/login" v-if="!$store.getters.getIsLogin"><i class="ti-user"></i> Войти</router-link>
+                                        <span v-else class="d-flex align-items-center" style="gap:12px;">
+                                            <router-link to="/bookings"><i class="ti-calendar"></i> Мои бронирования</router-link>
+                                            <a href="#" @click.prevent="logout" style="color:#fff;"><i class="ti-power-off"></i> Выйти</a>
+                                        </span>
                                     </p>
                                 </div>
                             </div>
@@ -27,38 +30,30 @@
                             <div class="header_wrap d-flex justify-content-between align-items-center">
                                 <div class="header_left">
                                     <div class="logo">
-                                        <a href="/">
+                                        <router-link to="/">
                                             <img src="@img/baykal-logo.png" alt="" height="60">
-                                        </a>
+                                        </router-link>
                                     </div>
                                 </div>
                                 <div class="header_right d-flex align-items-center">
-                                    <div class="main-menu  d-none d-lg-block">
+                                    <div class="main-menu d-none d-lg-block">
                                         <nav>
                                             <ul id="navigation">
-                                                <li><a  href="index.html">home</a></li>
-                                                <li><a href="Courses.html">Courses</a></li>
-                                                <li><a href="#">blog <i class="ti-angle-down"></i></a>
-                                                    <ul class="submenu">
-                                                        <li><a href="blog.html">blog</a></li>
-                                                        <li><a href="single-blog.html">single-blog</a></li>
-                                                    </ul>
+                                                <li>
+                                                    <router-link to="/">Главная</router-link>
                                                 </li>
-                                                <li><a href="#">pages <i class="ti-angle-down"></i></a>
-                                                    <ul class="submenu">
-                                                        <li><a href="Event.html">Event</a></li>
-                                                        <li><a href="event_details.html">Event Details</a></li>
-                                                        <li><a href="Admissions.html">Admissions</a></li>
-                                                        <li><a href="elements.html">elements</a></li>
-                                                    </ul>
+                                                <li>
+                                                    <router-link to="/rooms">Залы кампуса</router-link>
                                                 </li>
-                                                <li><a href="contact.html">Contact</a></li>
+                                                <li>
+                                                    <router-link to="/news">Новости</router-link>
+                                                </li>
                                             </ul>
                                         </nav>
                                     </div>
                                     <div class="Appointment">
                                         <div class="book_btn d-none d-lg-block">
-                                            <a data-scroll-nav='1' href="#">Apply NOw</a>
+                                            <router-link to="/rooms">Забронировать</router-link>
                                         </div>
                                     </div>
                                 </div>
@@ -75,12 +70,13 @@
 </template>
 
 <script>
-import { RouterLink } from 'vue-router';
-
 export default {
     name: "Nawbar",
-    components: {},
     methods: {
+        logout() {
+            this.$store.dispatch('logout');
+            this.$router.push('/');
+        }
     }
 };
 </script>

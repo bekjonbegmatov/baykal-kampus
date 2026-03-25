@@ -6,6 +6,8 @@ import NewsPage from '../pages/news/NewsPage.vue'
 import ArticleDetail from '../pages/news/ArticleDetail.vue'
 import LoginPage from '../pages/LoginPage.vue'
 import RoomsPage from '../pages/RoomsPage.vue'
+import RoomDetail from '../pages/RoomDetail.vue'
+import MyBookings from '../pages/MyBookings.vue'
 
 const routes = [
     {
@@ -42,6 +44,18 @@ const routes = [
                 name : 'Rooms',
                 component : RoomsPage,
                 meta: { title: 'Залы кампуса' }
+            },
+            {
+                path : 'rooms/:id',
+                name : 'RoomDetail',
+                component : RoomDetail,
+                meta: { title: 'Зал кампуса' }
+            },
+            {
+                path : 'bookings',
+                name : 'MyBookings',
+                component : MyBookings,
+                meta: { title: 'Мои бронирования' }
             }
         ]
     }
@@ -54,7 +68,7 @@ const router = VueRouter.createRouter({
 
 // Dynamic page titles
 router.beforeEach((to, _from, next) => {
-    document.title = to.meta.title ? `${to.meta.title} | Кампус БГУ` : 'Кампус БГУ';
+    document.title = to.meta.title ? `${to.meta.title} | Кампус Байкал` : 'Кампус Байкал';
     next();
 })
 
