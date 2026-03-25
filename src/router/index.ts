@@ -8,6 +8,9 @@ import LoginPage from '../pages/LoginPage.vue'
 import RoomsPage from '../pages/RoomsPage.vue'
 import RoomDetail from '../pages/RoomDetail.vue'
 import MyBookings from '../pages/MyBookings.vue'
+import SchedulePage from '../pages/schedule/SchedulePage.vue'
+import GroupSchedulePage from '../pages/schedule/GroupSchedulePage.vue'
+import ScheduleSearchPage from '../pages/schedule/ScheduleSearchPage.vue'
 
 const routes = [
     {
@@ -56,6 +59,24 @@ const routes = [
                 name : 'MyBookings',
                 component : MyBookings,
                 meta: { title: 'Мои бронирования' }
+            },
+            {
+                path : 'schedule',
+                name : 'Schedule',
+                component : SchedulePage,
+                meta: { title: 'Расписание занятий' }
+            },
+            {
+                path : 'schedule/search',
+                name : 'ScheduleSearch',
+                component : ScheduleSearchPage,
+                meta: { title: 'Поиск по расписанию' }
+            },
+            {
+                path : 'schedule/:group',
+                name : 'GroupSchedule',
+                component : GroupSchedulePage,
+                meta: { title: 'Расписание группы' }
             }
         ]
     }

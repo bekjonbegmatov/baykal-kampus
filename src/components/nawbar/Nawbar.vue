@@ -46,6 +46,9 @@
                                                     <router-link to="/rooms">Залы кампуса</router-link>
                                                 </li>
                                                 <li>
+                                                    <router-link to="/schedule">Расписание</router-link>
+                                                </li>
+                                                <li>
                                                     <router-link to="/news">Новости</router-link>
                                                 </li>
                                             </ul>
