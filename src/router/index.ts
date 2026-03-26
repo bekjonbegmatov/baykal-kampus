@@ -11,6 +11,7 @@ import MyBookings from '../pages/MyBookings.vue'
 import SchedulePage from '../pages/schedule/SchedulePage.vue'
 import GroupSchedulePage from '../pages/schedule/GroupSchedulePage.vue'
 import ScheduleSearchPage from '../pages/schedule/ScheduleSearchPage.vue'
+import AboutPage from '../pages/AboutPage.vue'
 import RatingPage from '../pages/schedule/RatingPage.vue'
 
 const routes = [
@@ -24,6 +25,12 @@ const routes = [
                 name : 'MainPage',
                 component : HomePage,
                 meta: { title: 'Главная' }
+            },
+            {
+                path : 'about',
+                name : 'About',
+                component : AboutPage,
+                meta: { title: 'О кампусе' }
             },
             {
                 path : 'news',
